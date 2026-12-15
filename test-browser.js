@@ -81,8 +81,34 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => document.querySelector('[data-tpl="minimal"]').click());
   await sleep(150);
   ok("minimal template", await page.$eval("#doc", e => e.className.includes("tpl-minimal")));
+  await page.evaluate(() => document.querySelector('[data-tpl="bold"]').click());
+  await sleep(150);
+  ok("bold template", await page.$eval("#doc", e => e.className.includes("tpl-bold")));
+  await page.evaluate(() => document.querySelector('[data-tpl="elegant"]').click());
+  await sleep(150);
+  ok("elegant template", await page.$eval("#doc", e => e.className.includes("tpl-elegant")));
+  ok("five templates offered", (await page.$$(".tpl-btn")).length === 5);
   await page.evaluate(() => document.querySelector('[data-tpl="modern"]').click());
   await sleep(150);
+
+  /* icon system: designed SVG everywhere, zero emoji UI */
+  const iconState = await page.evaluate(() => ({
+    svgs: document.querySelectorAll("svg.ic").length,
+    wa: !!document.querySelector("#waBtn svg.ic"),
+    brand: !!document.querySelector(".brand-mark svg.ic"),
+    tabs: [...document.querySelectorAll(".tab")].every(t => t.querySelector("svg.ic")),
+    actions: [...document.querySelectorAll(".actions .btn")].every(b => b.querySelector("svg.ic"))
+  }));
+  ok("svg icons rendered 25+", iconState.svgs >= 25);
+  ok("whatsapp brand icon in button", iconState.wa);
+  ok("brand/tabs/actions all iconed", iconState.brand && iconState.tabs && iconState.actions);
+  const emojiFound = await page.evaluate(() => {
+    const re = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u;
+    const text = document.body.innerText;
+    const ph = [...document.querySelectorAll("[placeholder]")].map(e => e.placeholder).join(" ");
+    return re.test(text) || re.test(ph);
+  });
+  ok("zero emoji in rendered UI", !emojiFound);
 
   /* receipt mode marks paid */
   await page.click("#modeReceipt"); await sleep(200);

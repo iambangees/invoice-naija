@@ -1,4 +1,5 @@
 const H = require("./site/helpers.js");
+const IC = require("./site/icons.js");
 let pass = 0, fail = 0;
 function ok(name, cond) {
   if (cond) { pass++; console.log("PASS —", name); }
@@ -98,6 +99,15 @@ ok("share has balance", txt.includes("Balance: ₦37,500.00"));
 ok("share has bank", txt.includes("GTBank · 0123456789"));
 eq("wa link 0-prefix", H.waLink("0803 000 0000", "hi"), "https://wa.me/2348030000000?text=hi");
 eq("wa link intl", H.waLink("+234 803 000 0000", "hi"), "https://wa.me/2348030000000?text=hi");
+
+/* icon registry: designed SVG, zero emoji */
+const iconNames = Object.keys(IC.ICONS);
+ok("icon registry 25+ icons", iconNames.length >= 25);
+ok("whatsapp brand icon present", !!IC.ICONS.whatsapp);
+ok("every icon is svg path markup", iconNames.every(n => IC.ICONS[n].includes("<path") || IC.ICONS[n].includes("<rect") || IC.ICONS[n].includes("<circle")));
+ok("no emoji in icon markup", !/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(JSON.stringify(IC.ICONS)));
+ok("icon() renders svg", IC.icon("receipt", 20).startsWith("<svg") && IC.icon("receipt", 20).includes('viewBox="0 0 24 24"'));
+ok("icon() fallback", IC.icon("nope", 20).includes("<svg"));
 
 console.log("\n" + pass + "/" + (pass + fail) + " unit tests passed");
 process.exit(fail ? 1 : 0);

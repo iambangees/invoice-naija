@@ -14,7 +14,8 @@ in localStorage on the user's device**.
   balance due, Unpaid/Part-paid/Paid stamp, notes.
 - Amount in words (naira + kobo) auto-generated.
 - Receipt mode: same document marked RECEIPT + PAID stamp.
-- 3 templates (Modern / Classic / Minimal) + accent colour picker.
+- 5 templates (Modern / Classic / Minimal / Bold / Elegant) with visual thumbnail previews + accent colour picker.
+- Custom SVG icon system (site/icons.js, Bangees 24px/1.8-stroke style) — zero emoji UI, WhatsApp brand mark included.
 - Print / Save-as-PDF via print CSS (A4, document only).
 - Share via Web Share API where available; WhatsApp button sends a text
   summary via wa.me (labelled honestly — wa.me cannot attach files).

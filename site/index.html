@@ -13,16 +13,16 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark">🧾</span>
+  <div class="brand"><span class="brand-mark" data-icon="receipt" data-size="32"></span>
     <div><h1>Invoice Naija</h1><p>Free invoices &amp; receipts for small businesses</p></div>
   </div>
-  <span class="privacy-pill" title="No account, no server">🔒 Data stays on your device</span>
+  <span class="privacy-pill" title="No account, no server"><span data-icon="lock" data-size="15"></span> Data stays on your device</span>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="editor" role="tab">✏️ Invoice</button>
-  <button class="tab" data-tab="history" role="tab">🗂️ History <span id="histCount" class="count-badge"></span></button>
-  <button class="tab" data-tab="business" role="tab">🏪 My business</button>
+  <button class="tab active" data-tab="editor" role="tab"><span data-icon="pencil" data-size="18"></span> Invoice</button>
+  <button class="tab" data-tab="history" role="tab"><span data-icon="folder" data-size="18"></span> History <span id="histCount" class="count-badge"></span></button>
+  <button class="tab" data-tab="business" role="tab"><span data-icon="store" data-size="18"></span> My business</button>
 </nav>
 
 <main>
@@ -36,7 +36,7 @@
             <button id="modeInvoice" class="seg-btn active">Invoice</button>
             <button id="modeReceipt" class="seg-btn">Receipt</button>
           </div>
-          <button id="newBtn" class="btn ghost">＋ New</button>
+          <button id="newBtn" class="btn ghost"><span data-icon="plus" data-size="17"></span> New</button>
         </div>
         <div class="grid2">
           <label>Invoice no.<input id="f-number" type="text" autocomplete="off"></label>
@@ -54,7 +54,7 @@
       </div>
 
       <div class="card">
-        <h2>Client</h2>
+        <h2><span data-icon="user" data-size="19"></span> Client</h2>
         <div class="grid2">
           <label>Client name<input id="f-client" type="text" placeholder="e.g. Sekem Sky Restaurant" autocomplete="off"></label>
           <label>Client phone / WhatsApp<input id="f-clientPhone" type="tel" placeholder="0803 000 0000" autocomplete="off"></label>
@@ -63,7 +63,7 @@
       </div>
 
       <div class="card">
-        <div class="row between"><h2>Items</h2><button id="addItem" class="btn small">＋ Add item</button></div>
+        <div class="row between"><h2><span data-icon="list" data-size="19"></span> Items</h2><button id="addItem" class="btn small"><span data-icon="plus" data-size="16"></span> Add item</button></div>
         <div id="items"></div>
         <div class="grid2">
           <label>Discount
@@ -90,11 +90,13 @@
       </div>
 
       <div class="card">
-        <h2>Design</h2>
+        <h2><span data-icon="palette" data-size="19"></span> Design</h2>
         <div class="row wrap gap" id="templateRow">
           <button class="tpl-btn active" data-tpl="modern" aria-label="Modern template"><span class="tpl-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Modern</button>
           <button class="tpl-btn" data-tpl="classic" aria-label="Classic template"><span class="tpl-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic</button>
           <button class="tpl-btn" data-tpl="minimal" aria-label="Minimal template"><span class="tpl-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Minimal</button>
+          <button class="tpl-btn" data-tpl="bold" aria-label="Bold template"><span class="tpl-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Bold</button>
+          <button class="tpl-btn" data-tpl="elegant" aria-label="Elegant template"><span class="tpl-thumb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Elegant</button>
           <label class="colour-label">Accent
             <input id="f-accent" type="color" value="#0a7a55">
           </label>
@@ -103,10 +105,10 @@
       </div>
 
       <div class="actions">
-        <button id="saveBtn" class="btn primary">💾 Save</button>
-        <button id="printBtn" class="btn primary alt">🖨️ Print / PDF</button>
-        <button id="shareBtn" class="btn">📤 Share file</button>
-        <button id="waBtn" class="btn wa">💬 WhatsApp summary</button>
+        <button id="saveBtn" class="btn primary"><span data-icon="save" data-size="19"></span> Save</button>
+        <button id="printBtn" class="btn primary alt"><span data-icon="printer" data-size="19"></span> Print / PDF</button>
+        <button id="shareBtn" class="btn"><span data-icon="share" data-size="19"></span> Share file</button>
+        <button id="waBtn" class="btn wa"><span data-icon="whatsapp" data-size="19"></span> WhatsApp summary</button>
       </div>
       <p class="hint" id="shareHint">Print / PDF opens your phone's print screen — choose “Save as PDF”. WhatsApp sends a text summary (WhatsApp links can't attach files — attach the PDF yourself in the chat).</p>
       <p class="saved-note" id="savedNote" role="status"></p>
@@ -114,7 +116,7 @@
 
     <div class="preview-col">
       <div class="preview-head">
-        <span>Preview</span>
+        <span class="preview-label"><span data-icon="eye" data-size="16"></span> Preview</span>
         <span id="previewStatus" class="status-chip"></span>
       </div>
       <div class="doc-wrap"><div id="doc" class="doc tpl-modern"></div></div>
@@ -125,23 +127,23 @@
 <!-- ============ HISTORY ============ -->
 <section id="tab-history" class="tabpane">
   <div class="summary-row">
-    <div class="summary-card"><span>Outstanding</span><strong id="sumOutstanding">₦0</strong><small id="sumUnpaid"></small></div>
-    <div class="summary-card"><span>Paid this month</span><strong id="sumPaidMonth">₦0</strong><small>by issue date</small></div>
+    <div class="summary-card"><span><span data-icon="clock" data-size="15"></span> Outstanding</span><strong id="sumOutstanding">₦0</strong><small id="sumUnpaid"></small></div>
+    <div class="summary-card"><span><span data-icon="wallet" data-size="15"></span> Paid this month</span><strong id="sumPaidMonth">₦0</strong><small>by issue date</small></div>
   </div>
-  <input id="histSearch" type="search" placeholder="🔍 Search client or invoice no." aria-label="Search invoices">
+  <div class="search-wrap"><span class="search-ic" data-icon="search" data-size="19"></span><input id="histSearch" type="search" placeholder="Search client or invoice no." aria-label="Search invoices"></div>
   <div id="histList"></div>
-  <p class="hint center" id="histEmpty">No saved invoices yet. Create one and tap 💾 Save — it stays on this device only.</p>
+  <div class="hint center" id="histEmpty"><span class="empty-ic" data-icon="receipt" data-size="54"></span>No saved invoices yet. Create one and tap <strong>Save</strong> — it stays on this device only.</div>
 </section>
 
 <!-- ============ BUSINESS ============ -->
 <section id="tab-business" class="tabpane">
   <div class="card narrow">
-    <h2>My business</h2>
+    <h2><span data-icon="store" data-size="19"></span> My business</h2>
     <p class="hint">Saved on this device only — no account, no server. These details appear on every invoice.</p>
     <div class="logo-row">
       <img id="bizLogoImg" alt="" hidden>
       <div>
-        <label class="btn small" for="bizLogoFile">🖼️ Upload logo</label>
+        <label class="btn small" for="bizLogoFile"><span data-icon="image" data-size="17"></span> Upload logo</label>
         <input id="bizLogoFile" type="file" accept="image/*" hidden>
         <button id="bizLogoRemove" class="btn small ghost" hidden>Remove</button>
         <p class="hint">PNG/JPG, kept small automatically.</p>
@@ -153,13 +155,13 @@
       <label>Phone / WhatsApp<input id="b-phone" type="tel" autocomplete="off"></label>
       <label>Email<input id="b-email" type="email" autocomplete="off"></label>
     </div>
-    <h3>Bank transfer details</h3>
+    <h3><span data-icon="bank" data-size="17"></span> Bank transfer details</h3>
     <div class="grid2">
       <label>Bank name<input id="b-bank" type="text" autocomplete="off" placeholder="e.g. GTBank, Opay, Moniepoint"></label>
       <label>Account number<input id="b-acct" type="text" inputmode="numeric" autocomplete="off"></label>
     </div>
     <label>Account name<input id="b-acctName" type="text" autocomplete="off"></label>
-    <button id="bizSave" class="btn primary">💾 Save business</button>
+    <button id="bizSave" class="btn primary"><span data-icon="save" data-size="19"></span> Save business</button>
     <p class="saved-note" id="bizSaved" role="status"></p>
   </div>
 </section>
@@ -167,9 +169,10 @@
 
 <footer>
   <p>Free forever · No account · Your invoices never leave this device</p>
-  <p><a href="https://iambangees.github.io/bangees-hub/">More projects by Bangees →</a></p>
+  <p><a href="https://iambangees.github.io/bangees-hub/">More projects by Bangees <span data-icon="arrowRight" data-size="15"></span></a></p>
 </footer>
 
+<script src="icons.js"></script>
 <script src="helpers.js"></script>
 <script src="app.js"></script>
 </body>
