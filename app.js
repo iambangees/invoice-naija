@@ -38,7 +38,7 @@
       discountType: "%", discount: 0, vatOn: false, vatRate: 7.5,
       delivery: 0, amountPaid: 37500,
       notes: "50% deposit received. Balance due on launch. This is a sample — edit or delete it.",
-      template: "modern", accent: "#0b5cad"
+      template: "modern", accent: "#0a7a55"
     };
   }
   function blankInvoice() {
@@ -53,7 +53,7 @@
       discountType: "%", discount: 0, vatOn: false, vatRate: 7.5,
       delivery: 0, amountPaid: 0, notes: "",
       template: (current && current.template) || "modern",
-      accent: (current && current.accent) || "#0b5cad"
+      accent: (current && current.accent) || "#0a7a55"
     };
   }
 
@@ -88,7 +88,7 @@
   function fillForm() {
     Object.keys(fields).forEach(function (k) { $(fields[k]).value = current[k] == null ? "" : current[k]; });
     $("f-vatOn").checked = !!current.vatOn;
-    $("f-accent").value = current.accent || "#0b5cad";
+    $("f-accent").value = current.accent || "#0a7a55";
     $("modeInvoice").classList.toggle("active", current.mode !== "receipt");
     $("modeReceipt").classList.toggle("active", current.mode === "receipt");
     document.querySelectorAll(".tpl-btn").forEach(function (b) {
@@ -191,13 +191,16 @@
     return current.statusOverride && current.statusOverride !== "auto"
       ? current.statusOverride : t.status;
   }
+  var lastStampStatus = null;
   function renderDoc() {
     var t = H.calcTotals(current);
     var status = effectiveStatus(t);
+    var stampCls = status !== lastStampStatus ? " stamp-in" : "";
+    lastStampStatus = status;
     var isReceipt = current.mode === "receipt";
     var doc = $("doc");
     doc.className = "doc tpl-" + (current.template || "modern");
-    doc.style.setProperty("--accent", current.accent || "#0b5cad");
+    doc.style.setProperty("--accent", current.accent || "#0a7a55");
 
     var bizMeta = [biz.address, biz.phone, biz.email].filter(Boolean).join("\n");
     var headInner =
@@ -252,7 +255,7 @@
     }
 
     doc.innerHTML = head +
-      '<div class="stamp ' + status + '">' + status.toUpperCase() + "</div>" +
+      '<div class="stamp ' + status + stampCls + '">' + status.toUpperCase() + "</div>" +
       '<div class="billto"><span class="lbl">' + (isReceipt ? "Received from" : "Billed to") + "</span>" +
         '<div class="who">' + esc(current.clientName || "Client name") + "</div>" +
         ((current.clientAddr || current.clientPhone)
