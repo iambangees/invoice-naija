@@ -2,6 +2,12 @@
 (function () {
   "use strict";
   var H = window.InvoiceHelpers;
+  var IC = window.InvoiceIcons;
+  IC.hydrate(document);
+  function note(el, iconName, text, warn) {
+    el.innerHTML = IC.icon(iconName, 18) + "<span>" + esc(text) + "</span>";
+    el.classList.toggle("warn", !!warn);
+  }
   var $ = function (id) { return document.getElementById(id); };
   var LS_BIZ = "invnaija.biz", LS_INVS = "invnaija.invoices", LS_DRAFT = "invnaija.draft";
 
@@ -123,7 +129,7 @@
           '<label>Description<input class="it-desc" type="text" placeholder="What did you sell?" autocomplete="off"></label>' +
           '<label>Qty<input class="it-qty" type="number" min="0" step="any" inputmode="decimal"></label>' +
           '<label>Unit price ₦<input class="it-price" type="number" min="0" step="any" inputmode="decimal"></label>' +
-          '<button class="del-item" aria-label="Remove item">✕</button>' +
+          '<button class="del-item" aria-label="Remove item">' + IC.icon("x", 18) + "</button>" +
           '<div class="item-amt"></div>';
         row.querySelector(".it-desc").value = it.desc || "";
         row.querySelector(".it-qty").value = it.qty == null ? 1 : it.qty;
@@ -181,7 +187,7 @@
     current = blankInvoice();
     store(LS_DRAFT, current);
     fillForm();
-    $("savedNote").textContent = "";
+    $("savedNote").innerHTML = "";
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -269,7 +275,7 @@
         esc(H.amountInWords(t.total)) + "</div>" +
       paybox +
       (current.notes ? '<div class="notes">' + esc(current.notes) + "</div>" : "") +
-      '<div class="thanks">Thank you for your business 🙏</div>';
+      '<div class="thanks">Thank you for your business.</div>';
 
     /* per-item amounts in the form */
     document.querySelectorAll("#items .item-amt").forEach(function (el, i) {
@@ -288,9 +294,9 @@
     var copy = JSON.parse(JSON.stringify(current));
     if (idx >= 0) invoices[idx] = copy; else invoices.unshift(copy);
     if (store(LS_INVS, invoices)) {
-      $("savedNote").textContent = "✅ Saved " + current.number + " — find it in History.";
+      note($("savedNote"), "checkCircle", "Saved " + current.number + " — find it in History.");
     } else {
-      $("savedNote").textContent = "⚠️ Could not save — device storage is full. Delete old invoices or the logo.";
+      note($("savedNote"), "alert", "Could not save — device storage is full. Delete old invoices or the logo.", true);
     }
     updateHistCount();
   });
@@ -306,7 +312,7 @@
         text: text
       }).catch(function () {});
     } else {
-      $("savedNote").textContent = "Sharing isn't supported in this browser — use Print / PDF or WhatsApp summary.";
+      note($("savedNote"), "alert", "Sharing isn't supported in this browser — use Print / PDF or WhatsApp summary.", true);
     }
   });
   $("waBtn").addEventListener("click", function () {
@@ -325,7 +331,7 @@
     var s = H.summarise(invoices);
     $("sumOutstanding").textContent = H.fmtNGNShort(s.outstanding);
     $("sumUnpaid").textContent = s.unpaidCount
-      ? s.unpaidCount + " invoice" + (s.unpaidCount > 1 ? "s" : "") + " not fully paid" : "all settled 🎉";
+      ? s.unpaidCount + " invoice" + (s.unpaidCount > 1 ? "s" : "") + " not fully paid" : "all settled";
     $("sumPaidMonth").textContent = H.fmtNGNShort(s.paidThisMonth);
 
     var list = invoices.filter(function (inv) {
@@ -351,10 +357,10 @@
           (t.balance > 0 ? '<div class="hist-meta">balance ' + H.fmtNGNShort(t.balance) + "</div>" : "") +
         "</div></div>" +
         '<div class="hist-actions">' +
-          '<button class="btn" data-act="open">Open</button>' +
-          '<button class="btn" data-act="dup">Duplicate</button>' +
-          (t.balance > 0 ? '<button class="btn" data-act="paid">Mark paid</button>' : "") +
-          '<button class="btn" data-act="del">Delete</button>' +
+          '<button class="btn" data-act="open">' + IC.icon("openDoc", 17) + ' Open</button>' +
+          '<button class="btn" data-act="dup">' + IC.icon("copy", 17) + ' Duplicate</button>' +
+          (t.balance > 0 ? '<button class="btn" data-act="paid">' + IC.icon("checkCircle", 17) + ' Mark paid</button>' : "") +
+          '<button class="btn danger" data-act="del">' + IC.icon("trash", 17) + ' Delete</button>' +
         "</div>";
       el.querySelectorAll("[data-act]").forEach(function (btn) {
         btn.addEventListener("click", function () { histAction(btn.dataset.act, inv); });
@@ -362,7 +368,7 @@
       box.appendChild(el);
     });
     if (invoices.length && !list.length) {
-      box.innerHTML = '<p class="hint center">Nothing matches that search.</p>';
+      box.innerHTML = '<div class="hint center no-match">' + IC.icon("search", 34) + '<span>Nothing matches that search.</span></div>';
     }
   }
   function histAction(act, inv) {
@@ -421,9 +427,8 @@
   });
   $("bizSave").addEventListener("click", function () {
     readBiz();
-    $("bizSaved").textContent = store(LS_BIZ, biz)
-      ? "✅ Business saved on this device."
-      : "⚠️ Could not save — device storage is full (logo may be too big).";
+    if (store(LS_BIZ, biz)) note($("bizSaved"), "checkCircle", "Business saved on this device.");
+    else note($("bizSaved"), "alert", "Could not save — device storage is full (logo may be too big).", true);
     renderDoc();
   });
   $("bizLogoRemove").addEventListener("click", function () {
@@ -445,17 +450,17 @@
         var dataUrl = c.toDataURL("image/png");
         if (dataUrl.length > 400000) dataUrl = c.toDataURL("image/jpeg", 0.85);
         if (dataUrl.length > 600000) {
-          $("bizSaved").textContent = "⚠️ That logo is too large even after shrinking — try a simpler image.";
+          note($("bizSaved"), "alert", "That logo is too large even after shrinking — try a simpler image.", true);
           return;
         }
         biz.logo = dataUrl;
         if (!store(LS_BIZ, biz)) {
           biz.logo = "";
-          $("bizSaved").textContent = "⚠️ Device storage is full — logo not saved.";
+          note($("bizSaved"), "alert", "Device storage is full — logo not saved.", true);
           return;
         }
         fillBiz(); renderDoc();
-        $("bizSaved").textContent = "✅ Logo added.";
+        note($("bizSaved"), "checkCircle", "Logo added.");
       };
       img.src = reader.result;
     };
