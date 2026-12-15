@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Naija — free invoice & receipt maker</title>
+<meta name="description" content="Free invoice and receipt maker for Nigerian small businesses. Bank transfer details, amount in words, PDF print, WhatsApp share. Your data stays on your phone.">
+<meta name="theme-color" content="#0a2540">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">🧾</span>
+    <div><h1>Invoice Naija</h1><p>Free invoices &amp; receipts for small businesses</p></div>
+  </div>
+  <span class="privacy-pill" title="No account, no server">🔒 Data stays on your device</span>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="editor" role="tab">✏️ Invoice</button>
+  <button class="tab" data-tab="history" role="tab">🗂️ History <span id="histCount" class="count-badge"></span></button>
+  <button class="tab" data-tab="business" role="tab">🏪 My business</button>
+</nav>
+
+<main>
+<!-- ============ EDITOR ============ -->
+<section id="tab-editor" class="tabpane active">
+  <div class="editor-grid">
+    <div class="form-col">
+      <div class="card">
+        <div class="row between wrap gap">
+          <div class="seg" role="group" aria-label="Document type">
+            <button id="modeInvoice" class="seg-btn active">Invoice</button>
+            <button id="modeReceipt" class="seg-btn">Receipt</button>
+          </div>
+          <button id="newBtn" class="btn ghost">＋ New</button>
+        </div>
+        <div class="grid2">
+          <label>Invoice no.<input id="f-number" type="text" autocomplete="off"></label>
+          <label>Status
+            <select id="f-status">
+              <option value="auto">Auto (from payments)</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Part-paid">Part-paid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </label>
+          <label>Issue date<input id="f-issue" type="date"></label>
+          <label>Due date<input id="f-due" type="date"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Client</h2>
+        <div class="grid2">
+          <label>Client name<input id="f-client" type="text" placeholder="e.g. Sekem Sky Restaurant" autocomplete="off"></label>
+          <label>Client phone / WhatsApp<input id="f-clientPhone" type="tel" placeholder="0803 000 0000" autocomplete="off"></label>
+        </div>
+        <label>Client address / email<input id="f-clientAddr" type="text" placeholder="Optional" autocomplete="off"></label>
+      </div>
+
+      <div class="card">
+        <div class="row between"><h2>Items</h2><button id="addItem" class="btn small">＋ Add item</button></div>
+        <div id="items"></div>
+        <div class="grid2">
+          <label>Discount
+            <span class="inline-inputs">
+              <input id="f-discount" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+              <select id="f-discountType" aria-label="Discount type">
+                <option value="%">%</option><option value="₦">₦</option>
+              </select>
+            </span>
+          </label>
+          <label>Delivery fee (₦)<input id="f-delivery" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+        </div>
+        <label class="check-row">
+          <input id="f-vatOn" type="checkbox">
+          <span>Add VAT</span>
+          <input id="f-vatRate" type="number" min="0" step="any" inputmode="decimal" value="7.5" aria-label="VAT rate percent">
+          <span>% <small>(Nigeria VAT is 7.5% — only if you charge it)</small></span>
+        </label>
+        <div class="grid2">
+          <label>Amount paid (₦)<input id="f-paid" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+          <div class="balance-box">Balance due<strong id="balanceOut">₦0</strong></div>
+        </div>
+        <label>Notes<input id="f-notes" type="text" placeholder="e.g. 50% deposit received, balance on launch" autocomplete="off"></label>
+      </div>
+
+      <div class="card">
+        <h2>Design</h2>
+        <div class="row wrap gap" id="templateRow">
+          <button class="tpl-btn active" data-tpl="modern">Modern</button>
+          <button class="tpl-btn" data-tpl="classic">Classic</button>
+          <button class="tpl-btn" data-tpl="minimal">Minimal</button>
+          <label class="colour-label">Accent
+            <input id="f-accent" type="color" value="#0b5cad">
+          </label>
+        </div>
+        <p class="hint">Your business name, logo and bank details come from the <strong>My business</strong> tab.</p>
+      </div>
+
+      <div class="actions">
+        <button id="saveBtn" class="btn primary">💾 Save</button>
+        <button id="printBtn" class="btn primary alt">🖨️ Print / PDF</button>
+        <button id="shareBtn" class="btn">📤 Share file</button>
+        <button id="waBtn" class="btn wa">💬 WhatsApp summary</button>
+      </div>
+      <p class="hint" id="shareHint">Print / PDF opens your phone's print screen — choose “Save as PDF”. WhatsApp sends a text summary (WhatsApp links can't attach files — attach the PDF yourself in the chat).</p>
+      <p class="saved-note" id="savedNote" role="status"></p>
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-head">
+        <span>Preview</span>
+        <span id="previewStatus" class="status-chip"></span>
+      </div>
+      <div class="doc-wrap"><div id="doc" class="doc tpl-modern"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="tab-history" class="tabpane">
+  <div class="summary-row">
+    <div class="summary-card"><span>Outstanding</span><strong id="sumOutstanding">₦0</strong><small id="sumUnpaid"></small></div>
+    <div class="summary-card"><span>Paid this month</span><strong id="sumPaidMonth">₦0</strong><small>by issue date</small></div>
+  </div>
+  <input id="histSearch" type="search" placeholder="🔍 Search client or invoice no." aria-label="Search invoices">
+  <div id="histList"></div>
+  <p class="hint center" id="histEmpty">No saved invoices yet. Create one and tap 💾 Save — it stays on this device only.</p>
+</section>
+
+<!-- ============ BUSINESS ============ -->
+<section id="tab-business" class="tabpane">
+  <div class="card narrow">
+    <h2>My business</h2>
+    <p class="hint">Saved on this device only — no account, no server. These details appear on every invoice.</p>
+    <div class="logo-row">
+      <img id="bizLogoImg" alt="" hidden>
+      <div>
+        <label class="btn small" for="bizLogoFile">🖼️ Upload logo</label>
+        <input id="bizLogoFile" type="file" accept="image/*" hidden>
+        <button id="bizLogoRemove" class="btn small ghost" hidden>Remove</button>
+        <p class="hint">PNG/JPG, kept small automatically.</p>
+      </div>
+    </div>
+    <label>Business name<input id="b-name" type="text" autocomplete="off"></label>
+    <label>Address<input id="b-address" type="text" autocomplete="off" placeholder="Street, area, city"></label>
+    <div class="grid2">
+      <label>Phone / WhatsApp<input id="b-phone" type="tel" autocomplete="off"></label>
+      <label>Email<input id="b-email" type="email" autocomplete="off"></label>
+    </div>
+    <h3>Bank transfer details</h3>
+    <div class="grid2">
+      <label>Bank name<input id="b-bank" type="text" autocomplete="off" placeholder="e.g. GTBank, Opay, Moniepoint"></label>
+      <label>Account number<input id="b-acct" type="text" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <label>Account name<input id="b-acctName" type="text" autocomplete="off"></label>
+    <button id="bizSave" class="btn primary">💾 Save business</button>
+    <p class="saved-note" id="bizSaved" role="status"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Free forever · No account · Your invoices never leave this device</p>
+  <p><a href="https://iambangees.github.io/bangees-hub/">More projects by Bangees →</a></p>
+</footer>
+
+<script src="helpers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
