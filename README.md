@@ -28,8 +28,7 @@ in localStorage on the user's device**.
 - `site/` — the deployable site (`index.html`, `style.css`, `app.js`,
   `helpers.js` UMD pure functions, `sw.js`, manifest, icons)
 - `test-unit.js` — Node tests for helpers (totals, VAT, words, summary…)
-- `test-browser.js` — headless Chrome end-to-end (needs puppeteer from
-  `~/workspace/demo-video/node_modules`)
+- `test-browser.js` — headless Chrome end-to-end (needs puppeteer)
 
 ## Run tests
 ```
@@ -37,6 +36,6 @@ node test-unit.js
 node test-browser.js
 ```
 
-## Deploy
-Push `main`, then `git subtree push --prefix site origin gh-pages`.
-Live URL pattern: https://iambangees.github.io/invoice-naija/
+## Live
+https://iambangees.github.io/invoice-naija/ — the `site/` folder is a
+plain static site and can be hosted anywhere.
